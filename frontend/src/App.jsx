@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getTodos, createTodo, updateTodo, deleteTodo } from './api'
-import AuthPage from './AuthPage'
-
+import { useAuth } from '../authContext/authContext'
 const FILTERS = ['all', 'active', 'completed']
 
 function formatDate(dateStr) {
@@ -21,15 +20,6 @@ function getGreeting() {
 }
 
 export default function App() {
-  const authPage = window.location.pathname.replace(/\/+$/, '')
-  if (authPage === '/login' || authPage === '/signup') {
-    return <AuthPage mode={authPage.slice(1)} />
-  }
-
-  return <TodoApp />
-}
-
-function TodoApp() {
   const [todos, setTodos] = useState([])
   const [title, setTitle] = useState('')
   const [loading, setLoading] = useState(true)
@@ -39,6 +29,7 @@ function TodoApp() {
   const [editingTodoId, setEditingTodoId] = useState(null)
   const [editTitle, setEditTitle] = useState('')
   const [savingTodoId, setSavingTodoId] = useState(null)
+  const {logout} = useAuth()
 
   useEffect(() => {
     getTodos()
@@ -164,6 +155,8 @@ function TodoApp() {
             Add tasks, track progress, and clear your list when you are done.
           </p>
         </section>
+
+        <button onClick={logout}>log out</button>
 
         <section className="stats">
           <div className="stat-card">

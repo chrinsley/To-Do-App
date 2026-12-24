@@ -22,11 +22,14 @@ url = https://to-do-app-phi-sepia.vercel.app/
 - RESTful API development using Django REST Framework.
 - CRUD operations using ModelViewSet.
 - ModelSerializer for data serialization and validation.
+- JWT authentication and user registration.
+- User-specific task access.
 - Django ORM for database operations.
 - Organized backend architecture.
 
 ### Frontend
 - React-based user interface.
+- Signup and login flows with protected task management.
 - API integration with Django REST Framework.
 - Dynamic task management.
 - Real-time interface updates after task operations.
@@ -81,6 +84,9 @@ http://localhost:8000/api/
 
 | Method | Endpoint | Description |
 |---|---|---|
+| POST | `/users/` | Register a user account |
+| POST | `/login/` | Obtain JWT access and refresh tokens |
+| POST | `/token/refresh/` | Refresh an access token |
 | GET | `/todos/` | Retrieve all tasks |
 | POST | `/todos/` | Create a new task |
 | GET | `/todos/{id}/` | Retrieve a specific task |
@@ -278,7 +284,7 @@ Make sure the frontend URL is included in the backend's CORS configuration.
 - Migrate from SQLite to PostgreSQL.
 - Implement task categories and priorities.
 - Add task deadlines and reminders.
-- Introduce automated backend testing.
+- Add password reset and email verification.
 
 ## 🎯 Key Technical Concepts Demonstrated
 

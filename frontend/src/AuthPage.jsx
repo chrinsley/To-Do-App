@@ -1,13 +1,68 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../authContext/authContext'
+import axiosInstance from '../axios/axios'
+
 export default function AuthPage({ mode }) {
+  const navigate = useNavigate()
+  const { login } = useAuth()
+  const [firstName, setFirstName] = useState('')
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const isSignup = mode === 'signup'
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+    setIsSubmitting(true)
+
+    try {
+      if (isSignup) {
+        await axiosInstance.post('/api/users/', {
+          first_name: firstName,
+          username,
+          email,
+          password,
+        })
+        navigate('/login', { replace: true })
+      } else {
+        const response = await axiosInstance.post('/api/login/', {
+          username,
+          password,
+        })
+        login(response.data.access, response.data.refresh)
+        navigate('/', { replace: true })
+      }
+    } catch (cause) {
+      const details = cause?.response?.data
+      if (typeof details === 'string') {
+        setError(details)
+      } else if (details && typeof details === 'object') {
+        setError(
+          Object.entries(details)
+            .map(([field, messages]) =>
+              `${field}: ${Array.isArray(messages) ? messages.join(' ') : messages}`,
+            )
+            .join(' '),
+        )
+      } else {
+        setError(cause instanceof Error ? cause.message : 'Something went wrong. Please try again.')
+      }
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   return (
     <main className="auth-page">
       <section className="auth-showcase">
-        <a className="auth-brand" href="/" aria-label="TaskFlow home">
+        <Link className="auth-brand" to="/" aria-label="TaskFlow home">
           <span className="nav-logo">✓</span>
           <span>TaskFlow</span>
-        </a>
+        </Link>
 
         <div className="auth-showcase-content">
           <span className="auth-eyebrow">A little more focus, every day</span>
@@ -56,27 +111,42 @@ export default function AuthPage({ mode }) {
               : 'Pick up right where you left off.'}
           </p>
 
-          <form className="auth-form" onSubmit={(event) => event.preventDefault()}>
+          <form className="auth-form" onSubmit={handleSubmit}>
             {isSignup && (
               <label className="auth-field">
                 <span>Full name</span>
                 <input
                   type="text"
-                  name="name"
+                  name="first_name"
                   placeholder="Your name"
                   autoComplete="name"
                   required
+                  onChange={(event) => setFirstName(event.target.value)}
+                />
+              </label>
+            )}
+            {isSignup && (
+              <label className="auth-field">
+                <span>Email address</span>
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  required
+                  onChange={(event) => setEmail(event.target.value)}
                 />
               </label>
             )}
             <label className="auth-field">
-              <span>Email address</span>
+              <span>Username</span>
               <input
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                autoComplete="email"
+                type="text"
+                name="username"
+                placeholder="Your username"
+                autoComplete="username"
                 required
+                onChange={(event) => setUsername(event.target.value)}
               />
             </label>
             <label className="auth-field">
@@ -88,8 +158,11 @@ export default function AuthPage({ mode }) {
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
                 minLength={isSignup ? 8 : undefined}
                 required
+                onChange={(event) => setPassword(event.target.value)}
               />
             </label>
+
+            {error && <p className="error" role="alert">{error}</p>}
 
             {isSignup ? (
               <label className="auth-terms">
@@ -109,8 +182,8 @@ export default function AuthPage({ mode }) {
               </div>
             )}
 
-            <button type="submit" className="auth-submit">
-              {isSignup ? 'Create account' : 'Sign in'}
+            <button type="submit" className="auth-submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Please wait...' : isSignup ? 'Create account' : 'Sign in'}
               <span aria-hidden="true">→</span>
             </button>
           </form>
@@ -123,9 +196,9 @@ export default function AuthPage({ mode }) {
 
           <p className="auth-switch">
             {isSignup ? 'Already have an account?' : 'New to TaskFlow?'}{' '}
-            <a href={isSignup ? '/login' : '/signup'}>
+            <Link to={isSignup ? '/login' : '/signup'}>
               {isSignup ? 'Sign in' : 'Create an account'}
-            </a>
+            </Link>
           </p>
         </div>
         <p className="auth-legal">© 2026 TaskFlow. Your day, your way.</p>
